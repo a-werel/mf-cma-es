@@ -8,10 +8,11 @@ CEC2013_REPOSITORY="https://github.com/ewarchul/cec2013.git"
 CECS_REPOSITORY="https://codeberg.org/ewarchul/cecs.git"
 CECS_VERSION_0_2_5_COMMIT="c9ea97d"
 
-load_r_module() {
+prepare_r_environment() {
   if [[ -n "${R_MODULE:-}" ]]; then
     module load "$R_MODULE"
   fi
+  unset R_HOME
 }
 
 create_user_library() {
@@ -50,7 +51,7 @@ check_installed_packages() {
 }
 
 main() {
-  load_r_module
+  prepare_r_environment
   create_user_library
   install_missing_cran_packages
   install_from_git "$CEC2013_REPOSITORY" HEAD
