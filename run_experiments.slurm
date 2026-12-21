@@ -21,10 +21,11 @@ export OMP_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 
-load_r_module() {
+prepare_r_environment() {
   if [[ -n "${R_MODULE:-}" ]]; then
     module load "$R_MODULE"
   fi
+  unset R_HOME
 }
 
 check_r_packages() {
@@ -53,7 +54,7 @@ run_benchmark_on_every_node() {
 
 main() {
   cd "$PROJECT_DIR"
-  load_r_module
+  prepare_r_environment
   check_r_packages
   download_cec2017_data_if_missing
   unpack_cec2017_data_on_every_node
