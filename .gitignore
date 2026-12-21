@@ -1,0 +1,4 @@
+experiments/*/data/
+experiments/*/plots/
+experiments/cba-vs-ppmf/cec2017.zip
+*.out

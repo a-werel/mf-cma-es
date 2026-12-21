@@ -93,7 +93,9 @@ nm_cma_es_vectorized <- function(par, fn, ..., lower = -100, upper = 100, contro
     pop.log <- array(0, c(N, mu, maxiter))
   if(log.bestVal)
     bestVal.log <-  matrix(0, nrow=0, ncol=1)
-  
+
+  shift_history_log <- matrix(0, nrow = maxiter, ncol = N)
+
   ## Initialize dynamic (internal) strategy parameters and constants
   pc <- rep(0.0, N)
   
@@ -191,9 +193,16 @@ nm_cma_es_vectorized <- function(par, fn, ..., lower = -100, upper = 100, contro
     arfitness <- arfitness[arindex]
     aripop <- arindex[1:mu]
     selx <- arx[,aripop]
+    old_xmean <- xmean
     xmean <- drop(selx %*% weights)
     seld <- d[,aripop]
     dmean <- drop(seld %*% weights)
+
+    selected_deviations <- (selx - old_xmean) / sigma
+    weighted_deviation <- drop(selected_deviations %*% weights)
+    mean_shift <- sigma * weighted_deviation
+
+    shift_history_log[iter, ] <- mean_shift
 
     ## Save selected x value:
     if (log.pop) pop.log[,,iter] <- selx
@@ -210,6 +219,10 @@ nm_cma_es_vectorized <- function(par, fn, ..., lower = -100, upper = 100, contro
     ## Adapt step size sigma:
     sigma <- sigma_updater(sigma)
 
+    if (!is.finite(sigma)) {
+      msg <- "Step size is no longer finite."
+      break
+    }
 
     ## Experimentum Crucis
     if (log.eigen) {

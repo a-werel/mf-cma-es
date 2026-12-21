@@ -1,0 +1,18 @@
+solvers:
+  nm-cma-es-cba-w-linear:
+    stopfitness: 1.0e-12
+    sigma_updater: "cba"
+    diag.bestVal: true
+    do_flatland_escape: false
+  nm-cma-es-ppmf-w-linear:
+    stopfitness: 1.0e-12
+    sigma_updater: "ppmf"
+    diag.bestVal: true
+    do_flatland_escape: false
+
+problems: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
+dimensions:
+  - 10
+  - 30
+  - 50
+repetitions: 51
