@@ -3,10 +3,11 @@
 set -euo pipefail
 
 CRAN_MIRROR="https://cloud.r-project.org"
-CRAN_PACKAGES="'here', 'yaml', 'ggplot2', 'pracma', 'logger', 'rlang', 'stringr'"
+CRAN_PACKAGES="'here', 'yaml', 'ggplot2', 'pracma', 'logger', 'rlang', 'stringr', 'dqrng'"
 CEC2013_REPOSITORY="https://github.com/ewarchul/cec2013.git"
 CECS_REPOSITORY="https://codeberg.org/ewarchul/cecs.git"
 CECS_VERSION_0_2_5_COMMIT="c9ea97d"
+CECS_PATCH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/patches/cecs-evaluate-each-point-once.patch"
 
 prepare_r_environment() {
   if [[ -n "${R_MODULE:-}" ]]; then
@@ -33,10 +34,14 @@ install_missing_cran_packages() {
 install_from_git() {
   local repository="$1"
   local commit="$2"
+  local patch_file="${3:-}"
   local source_dir
   source_dir="$(mktemp -d)"
   git clone --quiet "$repository" "$source_dir"
   git -C "$source_dir" checkout --quiet "$commit"
+  if [[ -n "$patch_file" ]]; then
+    git -C "$source_dir" apply "$patch_file"
+  fi
   R CMD INSTALL -l "$USER_LIBRARY" "$source_dir"
   rm -rf "$source_dir"
 }
@@ -55,7 +60,7 @@ main() {
   create_user_library
   install_missing_cran_packages
   install_from_git "$CEC2013_REPOSITORY" HEAD
-  install_from_git "$CECS_REPOSITORY" "$CECS_VERSION_0_2_5_COMMIT"
+  install_from_git "$CECS_REPOSITORY" "$CECS_VERSION_0_2_5_COMMIT" "$CECS_PATCH"
   check_installed_packages
 }
 

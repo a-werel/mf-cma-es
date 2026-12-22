@@ -34,7 +34,7 @@ prepare_r_environment() {
 
 check_r_packages() {
   Rscript -e '
-    required_packages <- c("cecs", "here", "yaml", "ggplot2", "pracma", "logger", "rlang")
+    required_packages <- c("cecs", "here", "yaml", "ggplot2", "pracma", "logger", "rlang", "dqrng")
     missing_packages <- Filter(function(package) !requireNamespace(package, quietly = TRUE), required_packages)
     if (length(missing_packages) > 0) stop("Missing R packages: ", paste(missing_packages, collapse = ", "))
   '

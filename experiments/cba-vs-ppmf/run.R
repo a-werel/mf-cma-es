@@ -15,6 +15,7 @@ stop_if_any_run_failed <- function(outcomes) {
 }
 
 main <- function() {
+  stop_if_cecs_is_not_patched()
   shard_index <- as.integer(Sys.getenv("SLURM_PROCID", "0"))
   shard_count <- as.integer(Sys.getenv("SLURM_NTASKS", "1"))
   worker_count <- as.integer(Sys.getenv("SLURM_CPUS_PER_TASK", parallel::detectCores()))

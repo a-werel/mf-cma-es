@@ -1,0 +1,51 @@
+diff --git a/src/cecs.c b/src/cecs.c
+index 919606c..74de6cb 100644
+--- a/src/cecs.c
++++ b/src/cecs.c
+@@ -15,26 +15,26 @@ void cecs(char **extdatadir, char **suite, char *cec, int *problem,
+     R_CheckUserInterrupt();
+     for (int c = 0; c < *col; c++) {
+       x[c] = input[r + *row * c];
+-      switch (*cec) {
+-      case 14:
+-        cec2014_interface(*extdatadir, x, output, *col, *row, *problem);
+-        break;
+-      case 15:
+-        cec2015_interface(*extdatadir, x, output, *col, *row, *problem);
+-        break;
+-      case 17:
+-        cec2017_interface(*extdatadir, x, output, *col, *row, *problem);
+-        break;
+-      case 19:
+-        cec2019_interface(*extdatadir, x, output, *col, *row, *problem);
+-        break;
+-      case 21:
+-        cec2021_interface(*extdatadir, x, output, *col, *row, *problem, *suite);
+-        break;
+-      case 22:
+-        cec2022_interface(*extdatadir, x, output, *col, *row, *problem);
+-        break;
+-      }
++    }
++    switch (*cec) {
++    case 14:
++      cec2014_interface(*extdatadir, x, &output[r], *col, 1, *problem);
++      break;
++    case 15:
++      cec2015_interface(*extdatadir, x, &output[r], *col, 1, *problem);
++      break;
++    case 17:
++      cec2017_interface(*extdatadir, x, &output[r], *col, 1, *problem);
++      break;
++    case 19:
++      cec2019_interface(*extdatadir, x, &output[r], *col, 1, *problem);
++      break;
++    case 21:
++      cec2021_interface(*extdatadir, x, &output[r], *col, 1, *problem, *suite);
++      break;
++    case 22:
++      cec2022_interface(*extdatadir, x, &output[r], *col, 1, *problem);
++      break;
+     }
+   }
+   free(x);

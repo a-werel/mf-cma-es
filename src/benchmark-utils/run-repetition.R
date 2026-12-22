@@ -35,7 +35,7 @@ run_repetition <- function(run, solver_control) {
   objective <- make_cec2017_objective(run$problem)
   starting_point <- runif(run$dimension, -100, 100)
   invisible(utils::capture.output(
-    result <- nm_cma_es_vectorized(starting_point, objective, lower = -100, upper = 100, control = solver_control)
+    result <- nm_cma_es_vectorized(starting_point, objective, lower = -100, upper = 100, control = c(solver_control, vectorized = TRUE))
   ))
   record_errors_at_budget_fractions(result, run$problem, run$dimension)
 }

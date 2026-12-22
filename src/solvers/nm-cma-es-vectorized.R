@@ -4,6 +4,12 @@ library(logger)
 source(here::here("src", "sigma_updaters.R"))
 source(here::here("src", "solvers", "utils.R"))
 
+standard_normal_matrix <- function(row_count, column_count) {
+  values <- dqrng::dqrnorm(row_count * column_count)
+  dim(values) <- c(row_count, column_count)
+  values
+}
+
 
 # Implementation of MF-CMA-ES 
 # This implementation is based on the {cmaes} package.
@@ -128,6 +134,8 @@ nm_cma_es_vectorized <- function(par, fn, ..., lower = -100, upper = 100, contro
   prev_midpoint_fitness <- sign(stopfitness) * Inf
   midpoint_fitness <- sign(stopfitness) * Inf
 
+  dqrng::dqset.seed(sample.int(.Machine$integer.max, 1))
+
   while (counteval < budget) {
     iter <- iter + 1L
     
@@ -139,12 +147,13 @@ nm_cma_es_vectorized <- function(par, fn, ..., lower = -100, upper = 100, contro
     decay <- shift(decay, t - 1)
     decay_rep <- rep(decay, each = mu)
     w <- rep(sqrt(weights), each = window)
+    history_column_scaling <- decay_rep * w
 
-    r_mu <- matrix(rnorm(window * mu * lambda), nrow = window * mu, ncol = lambda)
-    inner_sum <- d_history %*% (r_mu * decay_rep * w)
+    r_mu <- standard_normal_matrix(window * mu, lambda)
+    inner_sum <- (d_history * rep(history_column_scaling, each = N)) %*% r_mu
     rank_mu <- sqrt(c_mu) * inner_sum
 
-    r_1 <- matrix(rnorm(window * lambda), nrow = window, ncol = lambda)
+    r_1 <- standard_normal_matrix(window, lambda)
     rank_1 <- sqrt(c_1) * p_history %*% (r_1 * decay)
 
     outer_sum <- rank_mu + rank_1
@@ -153,7 +162,7 @@ nm_cma_es_vectorized <- function(par, fn, ..., lower = -100, upper = 100, contro
     } else {
       last_decay <- sqrt((1 - (ccov))^(t - 1) + ((1 - ccov)^window) * (1 - (ccov))^(t - window - 1))
     }
-    r_last <- matrix(rnorm(N * lambda), nrow = N, ncol = lambda)
+    r_last <- standard_normal_matrix(N, lambda)
     last_term = last_decay * r_last
     d <- outer_sum + last_term
     arx <- xmean + sigma * d
