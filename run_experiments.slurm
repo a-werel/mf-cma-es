@@ -26,6 +26,10 @@ prepare_r_environment() {
     module load "$R_MODULE"
   fi
   unset R_HOME
+  if ! command -v Rscript > /dev/null; then
+    echo "Rscript is not in PATH. Submit the job from a shell where 'which Rscript' works, or set R_MODULE." >&2
+    exit 1
+  fi
 }
 
 check_r_packages() {

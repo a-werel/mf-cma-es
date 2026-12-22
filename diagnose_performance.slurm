@@ -9,20 +9,32 @@
 
 set -euo pipefail
 
-unset R_HOME
 export OMP_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 
+prepare_r_environment() {
+  if [[ -n "${R_MODULE:-}" ]]; then
+    module load "$R_MODULE"
+  fi
+  unset R_HOME
+  if ! command -v Rscript > /dev/null; then
+    echo "Rscript is not in PATH. Submit the job from a shell where 'which Rscript' works, or set R_MODULE." >&2
+    exit 1
+  fi
+}
+
 report_node() {
   echo "Rscript: $(command -v Rscript)"
-  echo "Node: $(hostname), nproc: $(nproc)"
+  echo "Node: $(hostname)"
+  grep -E "^Cpus_allowed_list" /proc/self/status
   lscpu | grep -E "^(Model name|Socket\(s\)|Core\(s\) per socket|Thread\(s\) per core|CPU\(s\)):"
   grep -E "^passwd" /etc/nsswitch.conf || true
 }
 
 main() {
   cd "$SLURM_SUBMIT_DIR"
+  prepare_r_environment
   mkdir -p /tmp/R-cecs-data
   unzip -oq experiments/cba-vs-ppmf/cec2017.zip -d /tmp/R-cecs-data
   report_node
