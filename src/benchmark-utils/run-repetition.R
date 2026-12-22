@@ -1,6 +1,7 @@
 source(here::here("src", "solvers", "nm-cma-es-vectorized.R"))
 source(here::here("src", "ecdf-utils", "ecdf.R"))
 source(here::here("src", "benchmark-utils", "benchmark-runs.R"))
+source(here::here("src", "benchmark-utils", "cec2017-objective.R"))
 
 cec2017_optimum <- function(problem) {
   100 * problem
@@ -31,7 +32,7 @@ record_errors_at_budget_fractions <- function(result, problem, dimension) {
 
 run_repetition <- function(run, solver_control) {
   set.seed(seed_for_run(run))
-  objective <- function(x) cecs::cec2017(run$problem, x)
+  objective <- make_cec2017_objective(run$problem)
   starting_point <- runif(run$dimension, -100, 100)
   invisible(utils::capture.output(
     result <- nm_cma_es_vectorized(starting_point, objective, lower = -100, upper = 100, control = solver_control)
